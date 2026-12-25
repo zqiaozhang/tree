@@ -1,0 +1,958 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1a0c08">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="客厅里的圣诞树，和三份藏在礼物里的心意。">
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23143d31'/%3E%3Cpath d='M32 9l6.7 16.3 17.6 1.1-13.5 11.2 4.2 17.2L32 45.8 17 54.8l4.2-17.2L7.7 26.4l17.6-1.1z' fill='%23ffd77e'/%3E%3C/svg%3E">
+  <title>圣诞快乐</title>
+  <style>
+    :root {
+      --ink: #3d2517;
+      --gold: #f1cd87;
+      --font-display: "STKaiti", "Kaiti SC", "KaiTi", "FangSong", "STSong", "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+      --font-latin: Georgia, "Times New Roman", serif;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      min-width: 320px;
+      margin: 0;
+      overflow: hidden;
+      background: #160b08;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    body {
+      color: #f5dfb7;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    button {
+      font: inherit;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 整个视口就是客厅：边缘由同一张图生成的柔焦环境延展，没有页面容器或卡片框。 */
+    .room {
+      position: fixed;
+      z-index: 0;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      min-height: 100vh;
+      min-height: 100svh;
+      overflow: hidden;
+      isolation: isolate;
+      background:
+        radial-gradient(circle at 50% 42%, #4a2414 0%, #24110b 58%, #110705 100%);
+    }
+
+    .room__ambient {
+      position: absolute;
+      z-index: 0;
+      inset: -4%;
+      background: url("assets/room-ambient.webp") center / cover no-repeat;
+      transform: scale(1.05);
+      pointer-events: none;
+    }
+
+    .room::after {
+      content: "";
+      position: absolute;
+      z-index: 20;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 50% 48%, transparent 48%, rgba(9, 4, 2, 0.28) 100%),
+        linear-gradient(180deg, rgba(11, 5, 3, 0.12), transparent 18%, transparent 82%, rgba(8, 4, 2, 0.16));
+      pointer-events: none;
+    }
+
+    .stage {
+      position: absolute;
+      z-index: 2;
+      top: 50%;
+      left: 50%;
+      width: min(100vw, 133.26vh);
+      width: min(100vw, 133.26svh);
+      aspect-ratio: 1182 / 887;
+      overflow: hidden;
+      background: #32190e;
+      transform: translate(-50%, -50%);
+      isolation: isolate;
+    }
+
+    .stage picture,
+    .stage img {
+      position: absolute;
+      z-index: 0;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .stage img {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-user-drag: none;
+      pointer-events: none;
+    }
+
+    /* 壁炉、烛火、月光、树灯与空气中的微尘，全部对齐在原场景坐标里。 */
+    .atmosphere {
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .light {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      will-change: opacity, transform;
+    }
+
+    .light--tree {
+      left: 44%;
+      top: 48%;
+      width: 45%;
+      height: 70%;
+      background: radial-gradient(ellipse at 50% 55%, rgba(255, 206, 112, 0.13) 0%, rgba(255, 181, 74, 0.055) 35%, transparent 70%);
+      filter: blur(9px);
+      mix-blend-mode: screen;
+      animation: tree-breath 7.3s ease-in-out infinite;
+    }
+
+    .light--moon {
+      left: 12.35%;
+      top: 20.1%;
+      width: 10%;
+      height: 13%;
+      background: radial-gradient(circle, rgba(156, 198, 255, 0.22) 0%, rgba(117, 164, 255, 0.08) 36%, transparent 70%);
+      filter: blur(5px);
+      mix-blend-mode: screen;
+      animation: moon-breath 11s ease-in-out infinite;
+    }
+
+    .light--fire {
+      left: 76.1%;
+      top: 63.1%;
+      width: 24%;
+      height: 27%;
+      background: radial-gradient(ellipse at 50% 52%, rgba(255, 213, 130, 0.42) 0%, rgba(255, 147, 63, 0.24) 24%, rgba(255, 112, 35, 0.085) 50%, transparent 73%);
+      filter: blur(8px);
+      mix-blend-mode: screen;
+      animation: fire-flicker 4.6s ease-in-out infinite;
+    }
+
+    .light--fire-core {
+      left: 76.25%;
+      top: 62.6%;
+      width: 8.3%;
+      height: 12.5%;
+      background: radial-gradient(ellipse at 50% 55%, rgba(255, 239, 188, 0.6) 0%, rgba(255, 175, 78, 0.29) 34%, transparent 72%);
+      filter: blur(3px);
+      mix-blend-mode: screen;
+      animation: fire-core 2.7s ease-in-out -0.8s infinite;
+    }
+
+    .light--candle {
+      width: 5.2%;
+      height: 8%;
+      background: radial-gradient(circle, rgba(255, 224, 151, 0.55) 0%, rgba(255, 162, 73, 0.22) 28%, transparent 70%);
+      filter: blur(4px);
+      mix-blend-mode: screen;
+      animation: candle-flicker 3.4s ease-in-out infinite;
+    }
+
+    .light--candle-small {
+      left: 70.6%;
+      top: 43.75%;
+      animation-duration: 3.1s;
+      animation-delay: -1.2s;
+    }
+
+    .light--candle-large {
+      left: 75.05%;
+      top: 40.05%;
+      animation-duration: 3.8s;
+      animation-delay: -2.1s;
+    }
+
+    .mote {
+      position: absolute;
+      left: var(--x);
+      top: var(--y);
+      width: var(--size, 2px);
+      height: var(--size, 2px);
+      border-radius: 50%;
+      opacity: 0;
+      background: rgba(255, 225, 166, 0.92);
+      box-shadow: 0 0 5px rgba(255, 192, 99, 0.72);
+      animation: mote-float var(--dur) ease-in-out var(--delay) infinite;
+      will-change: opacity, transform;
+    }
+
+    /* 礼物不再有金边、星章或勾选。可点击的礼盒自身泛暖光、闪光并偶尔掠过纸面高光。 */
+    .gift {
+      --x: 0%;
+      --y: 0%;
+      --w: 0%;
+      --h: 0%;
+      --delay: 0s;
+      --cycle: 4.8s;
+      --open-cycle: 3.5s;
+      --sweep: 6.8s;
+      position: absolute;
+      z-index: 5;
+      left: var(--x);
+      top: var(--y);
+      width: var(--w);
+      height: var(--h);
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 8%;
+      outline: none;
+      background: transparent;
+      cursor: pointer;
+      -webkit-user-select: none;
+      user-select: none;
+      touch-action: manipulation;
+      -webkit-transform: translateZ(0);
+      transform: translateZ(0);
+    }
+
+    /* 保持礼盒原貌，只把触屏热区向四周扩大，避免手指遮挡目标。 */
+    .gift::before {
+      content: "";
+      position: absolute;
+      inset: -16px;
+      border-radius: 28px;
+    }
+
+    .gift__glow {
+      position: absolute;
+      inset: 1.5%;
+      overflow: hidden;
+      border-radius: 7%;
+      opacity: 0.66;
+      background:
+        radial-gradient(ellipse at 50% 64%, rgba(255, 242, 194, 0.52) 0%, rgba(255, 200, 99, 0.25) 42%, rgba(255, 170, 64, 0.055) 72%, transparent 100%),
+        linear-gradient(145deg, rgba(255, 247, 218, 0.19), transparent 48%, rgba(255, 220, 151, 0.13));
+      box-shadow:
+        inset 0 0 12px rgba(255, 238, 190, 0.31),
+        0 0 16px rgba(255, 193, 89, 0.58),
+        0 0 34px rgba(255, 169, 66, 0.25);
+      mix-blend-mode: screen;
+      filter: brightness(0.92);
+      animation: gift-warmth var(--cycle) ease-in-out var(--delay) infinite;
+      transition: filter 220ms ease, box-shadow 240ms ease, background 240ms ease;
+      pointer-events: none;
+    }
+
+    .gift__glow::after {
+      content: "";
+      position: absolute;
+      top: -45%;
+      bottom: -45%;
+      left: -58%;
+      width: 38%;
+      opacity: 0.82;
+      background: linear-gradient(90deg, transparent, rgba(255, 246, 210, 0.42), transparent);
+      transform: rotate(17deg) translateX(-250%);
+      animation: gift-sheen var(--sweep) ease-in-out var(--delay) infinite;
+      pointer-events: none;
+    }
+
+    .gift__glints {
+      position: absolute;
+      z-index: 2;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .gift__glints i {
+      position: absolute;
+      top: var(--sy);
+      left: var(--sx);
+      width: var(--size, clamp(5px, 0.72vw, 10px));
+      height: var(--size, clamp(5px, 0.72vw, 10px));
+      opacity: 0;
+      background: radial-gradient(circle, #fffbea 0 22%, #ffe19a 48%, rgba(255, 196, 88, 0.7) 70%, transparent 100%);
+      clip-path: polygon(50% 0%, 57% 42%, 100% 50%, 57% 58%, 50% 100%, 43% 58%, 0% 50%, 43% 42%);
+      filter: drop-shadow(0 0 3px rgba(255, 231, 164, 1)) drop-shadow(0 0 8px rgba(255, 181, 72, 0.84));
+      transform: translate(-50%, -50%) scale(0.2) rotate(var(--rot, 0deg));
+      animation: glint-twinkle var(--dur, 4.4s) ease-in-out var(--delay, 0s) infinite;
+      mix-blend-mode: screen;
+      pointer-events: none;
+      will-change: opacity, transform;
+    }
+
+    .gift:hover .gift__glow {
+      filter: brightness(1.16);
+      box-shadow:
+        inset 0 0 12px rgba(255, 238, 190, 0.3),
+        0 0 18px rgba(255, 196, 96, 0.62),
+        0 0 38px rgba(255, 171, 66, 0.28);
+    }
+
+    .gift:active .gift__glow {
+      filter: brightness(1.34);
+    }
+
+    .gift:focus-visible .gift__glow {
+      box-shadow:
+        0 0 0 2px rgba(255, 236, 181, 0.86),
+        inset 0 0 12px rgba(255, 238, 190, 0.3),
+        0 0 20px rgba(255, 196, 96, 0.6);
+    }
+
+    /* 关信之后礼盒仍在原位，只保留更明亮、持续的闪光，没有任何勾选图标。 */
+    .gift.is-opened .gift__glow {
+      opacity: 0.82;
+      background:
+        radial-gradient(ellipse at 50% 62%, rgba(255, 244, 202, 0.58) 0%, rgba(255, 203, 103, 0.3) 42%, rgba(255, 169, 61, 0.07) 73%, transparent 100%),
+        linear-gradient(145deg, rgba(255, 249, 222, 0.22), transparent 48%, rgba(255, 224, 159, 0.15));
+      box-shadow:
+        inset 0 0 13px rgba(255, 240, 197, 0.37),
+        0 0 20px rgba(255, 197, 94, 0.73),
+        0 0 42px rgba(255, 170, 63, 0.34);
+      animation: gift-opened-glow var(--open-cycle) ease-in-out var(--delay) infinite;
+    }
+
+    .gift.is-opened .gift__glow::after {
+      opacity: 0.96;
+    }
+
+    .gift.is-opened .gift__glints i {
+      animation-duration: var(--open-dur, 3s);
+    }
+
+    .spark-dot {
+      position: absolute;
+      z-index: 8;
+      left: var(--sx);
+      top: var(--sy);
+      width: var(--size);
+      height: var(--size);
+      border-radius: 50%;
+      opacity: 0;
+      background: var(--spark-color, #ffe4a3);
+      box-shadow: 0 0 7px rgba(255, 204, 113, 0.95);
+      pointer-events: none;
+      animation: spark-fly var(--spark-duration) cubic-bezier(0.16, 0.72, 0.27, 1) var(--spark-delay) forwards;
+    }
+
+    /* 点开后出现一封从礼物位置展开的小信；背景仍是刚刚的客厅。 */
+    .modal {
+      --glow-x: 50vw;
+      --glow-y: 50vh;
+      position: fixed;
+      z-index: 100;
+      inset: 0;
+      overflow-x: hidden;
+      overflow-y: auto;
+      visibility: hidden;
+      opacity: 0;
+      overscroll-behavior: contain;
+      transition: opacity 320ms ease, visibility 0s linear 420ms;
+    }
+
+    .modal.is-open {
+      visibility: visible;
+      opacity: 1;
+      transition: opacity 320ms ease, visibility 0s linear 0s;
+    }
+
+    .modal__backdrop {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at var(--glow-x) var(--glow-y), rgba(170, 84, 33, 0.45), rgba(29, 14, 9, 0.69) 32%, rgba(7, 4, 3, 0.87) 82%);
+      backdrop-filter: blur(6px) saturate(0.88);
+      -webkit-backdrop-filter: blur(6px) saturate(0.88);
+    }
+
+    .modal__scroll {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 100%;
+      padding:
+        max(20px, env(safe-area-inset-top))
+        max(14px, env(safe-area-inset-right))
+        max(20px, env(safe-area-inset-bottom))
+        max(14px, env(safe-area-inset-left));
+    }
+
+    .card {
+      position: relative;
+      width: min(100%, 486px);
+      margin: auto;
+      padding: clamp(40px, 5.5vw, 56px) clamp(28px, 5.2vw, 54px) clamp(38px, 5vw, 50px);
+      overflow: hidden;
+      border-radius: clamp(15px, 2.4vw, 21px);
+      color: var(--ink);
+      opacity: 0;
+      background:
+        radial-gradient(circle at 18% 8%, rgba(255, 255, 255, 0.76), transparent 34%),
+        radial-gradient(circle at 88% 94%, rgba(205, 153, 80, 0.15), transparent 40%),
+        linear-gradient(145deg, #fffaf0 0%, #fbf0d7 48%, #f1dfb8 100%);
+      box-shadow:
+        0 45px 110px rgba(0, 0, 0, 0.62),
+        0 10px 26px rgba(0, 0, 0, 0.38),
+        0 0 0 1px rgba(255, 247, 221, 0.84),
+        inset 0 0 0 1px rgba(138, 88, 38, 0.22);
+      outline: none;
+      transform: translateY(24px) scale(0.92) rotate(-0.6deg);
+      transform-origin: center;
+      transition: opacity 300ms ease, transform 520ms cubic-bezier(0.2, 0.92, 0.25, 1.08);
+    }
+
+    .modal.is-open .card {
+      opacity: 1;
+      transform: translateY(0) scale(1) rotate(0);
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: clamp(8px, 1.4vw, 11px);
+      border: 1px solid rgba(158, 109, 49, 0.42);
+      border-radius: clamp(10px, 1.7vw, 14px);
+      pointer-events: none;
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: 0.28;
+      background-image:
+        repeating-linear-gradient(0deg, transparent 0 3px, rgba(108, 72, 32, 0.035) 3px 4px),
+        radial-gradient(circle at 15% 24%, rgba(128, 87, 43, 0.08) 0 0.7px, transparent 1px);
+      background-size: auto, 9px 11px;
+      pointer-events: none;
+      mix-blend-mode: multiply;
+    }
+
+    .card__close {
+      position: absolute;
+      z-index: 4;
+      top: clamp(14px, 2.2vw, 20px);
+      right: clamp(14px, 2.2vw, 20px);
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border: 1px solid rgba(126, 77, 32, 0.22);
+      border-radius: 50%;
+      color: #754326;
+      background: rgba(107, 63, 29, 0.065);
+      cursor: pointer;
+      transition: color 180ms ease, background 180ms ease, border-color 180ms ease, transform 180ms ease;
+    }
+
+    .card__close svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .card__close:hover {
+      color: #5d261c;
+      border-color: rgba(126, 46, 37, 0.32);
+      background: rgba(139, 47, 37, 0.1);
+      transform: rotate(4deg);
+    }
+
+    .card__close:focus-visible {
+      outline: 2px solid #9f5d2a;
+      outline-offset: 3px;
+    }
+
+    .card__content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .card__seal {
+      display: grid;
+      place-items: center;
+      width: clamp(45px, 5vw, 52px);
+      height: clamp(45px, 5vw, 52px);
+      margin: 0 auto clamp(15px, 2.2vh, 20px);
+      border-radius: 50%;
+      color: #ffe2a0;
+      background: radial-gradient(circle at 34% 28%, #326b57 0%, #184638 46%, #0e2f27 100%);
+      box-shadow:
+        0 0 0 1.5px #dfb766,
+        0 0 0 5px rgba(170, 125, 59, 0.12),
+        0 7px 15px rgba(63, 34, 13, 0.26),
+        inset 0 1px 1px rgba(255, 255, 255, 0.16);
+    }
+
+    .card__seal svg {
+      width: 50%;
+      height: 50%;
+      filter: drop-shadow(0 1px 1px rgba(43, 21, 3, 0.38));
+    }
+
+    .card__label {
+      margin: 0;
+      color: #925a2d;
+      font-family: var(--font-display);
+      font-size: clamp(0.86rem, 1.6vw, 0.98rem);
+      font-weight: 700;
+      letter-spacing: 0.3em;
+      line-height: 1.4;
+      text-align: center;
+      text-indent: 0.3em;
+    }
+
+    .card__rule {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      width: min(70%, 230px);
+      margin: clamp(15px, 2.2vh, 20px) auto clamp(20px, 3vh, 28px);
+    }
+
+    .card__rule::before,
+    .card__rule::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(155, 106, 47, 0.66));
+    }
+
+    .card__rule::after {
+      transform: scaleX(-1);
+    }
+
+    .card__rule span {
+      width: 6px;
+      height: 6px;
+      flex: none;
+      background: #b6884a;
+      box-shadow: 0 0 0 2px rgba(182, 136, 74, 0.13);
+      transform: rotate(45deg);
+    }
+
+    .card__text {
+      margin: 0;
+      color: var(--ink);
+      font-family: var(--font-display);
+      font-size: clamp(1.36rem, 1.12vw + 0.88rem, 1.72rem);
+      font-weight: 600;
+      letter-spacing: 0.045em;
+      line-height: 1.94;
+      overflow-wrap: anywhere;
+      text-align: left;
+      text-wrap: pretty;
+    }
+
+    @keyframes tree-breath {
+      0%, 100% { opacity: 0.68; transform: scale(0.985); }
+      50% { opacity: 1; transform: scale(1.02); }
+    }
+
+    @keyframes moon-breath {
+      0%, 100% { opacity: 0.7; transform: scale(0.98); }
+      50% { opacity: 1; transform: scale(1.04); }
+    }
+
+    @keyframes fire-flicker {
+      0%, 100% { opacity: 0.68; transform: translate(-50%, -50%) scale(0.98, 1); }
+      11% { opacity: 0.88; transform: translate(-50%, -50%) scale(1.035, 1.025); }
+      22% { opacity: 0.72; transform: translate(-50%, -50%) scale(0.995, 1.045); }
+      36% { opacity: 0.97; transform: translate(-50%, -50%) scale(1.045, 1.015); }
+      49% { opacity: 0.74; transform: translate(-50%, -50%) scale(0.985, 0.99); }
+      63% { opacity: 0.91; transform: translate(-50%, -50%) scale(1.025, 1.04); }
+      77% { opacity: 0.71; transform: translate(-50%, -50%) scale(0.99, 1.01); }
+      89% { opacity: 0.87; transform: translate(-50%, -50%) scale(1.02, 0.995); }
+    }
+
+    @keyframes fire-core {
+      0%, 100% { opacity: 0.58; transform: translate(-50%, -50%) scale(0.92, 1.02) rotate(-1deg); }
+      21% { opacity: 0.9; transform: translate(-50%, -50%) scale(1.02, 1.09) rotate(1.5deg); }
+      43% { opacity: 0.66; transform: translate(-50%, -50%) scale(1.07, 0.96) rotate(-0.5deg); }
+      64% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.97, 1.1) rotate(1deg); }
+      82% { opacity: 0.7; transform: translate(-50%, -51%) scale(1.04, 1.01) rotate(0deg); }
+    }
+
+    @keyframes candle-flicker {
+      0%, 100% { opacity: 0.58; transform: translate(-50%, -50%) scale(0.94, 0.98) rotate(-0.5deg); }
+      17% { opacity: 0.82; transform: translate(-51%, -52%) scale(1.03, 1.08) rotate(1.2deg); }
+      34% { opacity: 0.62; transform: translate(-49%, -50%) scale(0.98, 1.02) rotate(-1deg); }
+      53% { opacity: 0.88; transform: translate(-50%, -53%) scale(1.06, 1.03) rotate(0.6deg); }
+      72% { opacity: 0.68; transform: translate(-49%, -51%) scale(0.97, 1.07) rotate(-0.4deg); }
+      88% { opacity: 0.8; transform: translate(-51%, -50%) scale(1.02, 0.99) rotate(0.9deg); }
+    }
+
+    @keyframes mote-float {
+      0% { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.65); }
+      22% { opacity: var(--opacity, 0.5); }
+      55% { opacity: calc(var(--opacity, 0.5) * 0.72); transform: translate3d(var(--dx), calc(var(--dy) * 0.52), 0) scale(1); }
+      82% { opacity: var(--opacity, 0.5); }
+      100% { opacity: 0; transform: translate3d(calc(var(--dx) * -0.35), var(--dy), 0) scale(0.78); }
+    }
+
+    @keyframes gift-warmth {
+      0%, 100% { opacity: 0.48; filter: brightness(0.9); }
+      42% { opacity: 0.86; filter: brightness(1.09); }
+      57% { opacity: 0.68; filter: brightness(1); }
+      76% { opacity: 0.9; filter: brightness(1.11); }
+    }
+
+    @keyframes gift-opened-glow {
+      0%, 100% { opacity: 0.68; filter: brightness(0.98); }
+      42% { opacity: 1; filter: brightness(1.17); }
+      57% { opacity: 0.82; filter: brightness(1.06); }
+      76% { opacity: 1; filter: brightness(1.2); }
+    }
+
+    @keyframes gift-sheen {
+      0%, 54% { transform: rotate(17deg) translateX(-250%); }
+      80%, 100% { transform: rotate(17deg) translateX(570%); }
+    }
+
+    @keyframes glint-twinkle {
+      0%, 100% { opacity: 0.06; transform: translate(-50%, -50%) scale(0.24) rotate(var(--rot, 0deg)); }
+      11% { opacity: 0.3; transform: translate(-50%, -50%) scale(0.52) rotate(calc(var(--rot, 0deg) + 8deg)); }
+      24% { opacity: 1; transform: translate(-50%, -50%) scale(1.36) rotate(calc(var(--rot, 0deg) + 18deg)); }
+      39% { opacity: 0.54; transform: translate(-50%, -50%) scale(0.76) rotate(calc(var(--rot, 0deg) + 27deg)); }
+      53% { opacity: 0.96; transform: translate(-50%, -50%) scale(1.18) rotate(calc(var(--rot, 0deg) + 34deg)); }
+      69% { opacity: 0.34; transform: translate(-50%, -50%) scale(0.58) rotate(calc(var(--rot, 0deg) + 42deg)); }
+      84% { opacity: 0.12; transform: translate(-50%, -50%) scale(0.32) rotate(calc(var(--rot, 0deg) + 48deg)); }
+    }
+
+    @keyframes spark-fly {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.25); }
+      16% { opacity: 1; }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.55) rotate(var(--spin));
+      }
+    }
+
+    @media (orientation: portrait) {
+      .stage {
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 4.5%, #000 95.5%, transparent 100%);
+        mask-image: linear-gradient(to bottom, transparent 0%, #000 4.5%, #000 95.5%, transparent 100%);
+      }
+    }
+
+    @media (max-width: 520px) {
+      .card {
+        border-radius: 17px;
+      }
+    }
+
+    @media (max-height: 560px) and (orientation: landscape) {
+      .card {
+        padding-top: 33px;
+        padding-bottom: 27px;
+      }
+
+      .card__seal {
+        width: 40px;
+        height: 40px;
+        margin-bottom: 9px;
+      }
+
+      .card__rule {
+        margin-top: 8px;
+        margin-bottom: 10px;
+      }
+
+      .card__text {
+        font-size: clamp(1.08rem, 5.3vh, 1.38rem);
+        line-height: 1.68;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+      }
+
+      .mote,
+      .spark-dot {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="room" aria-label="暖光壁炉旁的圣诞树与礼物">
+    <div class="room__ambient" aria-hidden="true"></div>
+
+    <section class="stage" id="stage" aria-label="圣诞树与三份装着话的礼物">
+      <picture>
+        <source srcset="assets/christmas-room.webp" type="image/webp">
+        <img src="assets/christmas-room.png" width="1182" height="887" alt="夜色窗边的圣诞树，树下礼物围绕，右侧的壁炉和蜡烛泛着暖光。" draggable="false" fetchpriority="high" decoding="async">
+      </picture>
+
+      <div class="atmosphere" aria-hidden="true">
+        <span class="light light--tree"></span>
+        <span class="light light--moon"></span>
+        <span class="light light--fire"></span>
+        <span class="light light--fire-core"></span>
+        <span class="light light--candle light--candle-small"></span>
+        <span class="light light--candle light--candle-large"></span>
+
+        <span class="mote" style="--x:62%; --y:58%; --size:2px; --dx:18px; --dy:-34px; --dur:10.5s; --delay:-3s; --opacity:.48"></span>
+        <span class="mote" style="--x:67%; --y:52%; --size:1.6px; --dx:-12px; --dy:-41px; --dur:12.5s; --delay:-8s; --opacity:.42"></span>
+        <span class="mote" style="--x:72%; --y:47%; --size:2.1px; --dx:22px; --dy:-28px; --dur:11s; --delay:-5.5s; --opacity:.5"></span>
+        <span class="mote" style="--x:80%; --y:49%; --size:1.7px; --dx:-16px; --dy:-38px; --dur:13.5s; --delay:-10s; --opacity:.45"></span>
+        <span class="mote" style="--x:83%; --y:67%; --size:2.2px; --dx:-20px; --dy:-44px; --dur:12s; --delay:-1.5s; --opacity:.4"></span>
+        <span class="mote" style="--x:70%; --y:72%; --size:1.5px; --dx:14px; --dy:-32px; --dur:9.8s; --delay:-6s; --opacity:.38"></span>
+        <span class="mote" style="--x:39%; --y:43%; --size:1.8px; --dx:11px; --dy:-36px; --dur:13s; --delay:-4s; --opacity:.38"></span>
+        <span class="mote" style="--x:49%; --y:35%; --size:1.6px; --dx:-9px; --dy:-30px; --dur:14s; --delay:-11s; --opacity:.36"></span>
+        <span class="mote" style="--x:55%; --y:53%; --size:2px; --dx:16px; --dy:-38px; --dur:12.8s; --delay:-7s; --opacity:.4"></span>
+        <span class="mote" style="--x:35%; --y:60%; --size:1.5px; --dx:13px; --dy:-29px; --dur:11.6s; --delay:-2s; --opacity:.34"></span>
+      </div>
+
+      <!-- 第一份：左前奶油粉白礼盒。 -->
+      <button class="gift" type="button" data-gift="gift-1" aria-label="打开第一份礼物" aria-haspopup="dialog" aria-controls="cardModal" style="--x:23.01%; --y:84.22%; --w:9.05%; --h:8.80%; --delay:-1.2s; --cycle:4.7s; --open-cycle:3.4s; --sweep:6.4s">
+        <span class="gift__glow" aria-hidden="true"></span>
+        <span class="gift__glints" aria-hidden="true">
+          <i style="--sx:17%; --sy:33%; --size:clamp(5px,.76vw,10px); --rot:9deg; --dur:4.2s; --open-dur:2.7s; --delay:-.6s"></i>
+          <i style="--sx:67%; --sy:23%; --size:clamp(4px,.58vw,8px); --rot:-8deg; --dur:5.3s; --open-dur:3.1s; --delay:-2.4s"></i>
+          <i style="--sx:52%; --sy:63%; --size:clamp(6px,.88vw,11px); --rot:14deg; --dur:4.8s; --open-dur:2.9s; --delay:-3.6s"></i>
+          <i style="--sx:82%; --sy:73%; --size:clamp(4px,.55vw,7px); --rot:5deg; --dur:5.8s; --open-dur:3.4s; --delay:-4.2s"></i>
+          <i style="--sx:29%; --sy:79%; --size:clamp(4px,.5vw,7px); --rot:-12deg; --dur:4.6s; --open-dur:3.2s; --delay:-1.8s"></i>
+        </span>
+      </button>
+
+      <!-- 第二份：中前墨绿金色礼盒。 -->
+      <button class="gift" type="button" data-gift="gift-2" aria-label="打开第二份礼物" aria-haspopup="dialog" aria-controls="cardModal" style="--x:44.92%; --y:88.05%; --w:6.10%; --h:6.20%; --delay:-2.65s; --cycle:5.2s; --open-cycle:3.15s; --sweep:7.3s">
+        <span class="gift__glow" aria-hidden="true"></span>
+        <span class="gift__glints" aria-hidden="true">
+          <i style="--sx:19%; --sy:30%; --size:clamp(5px,.68vw,9px); --rot:11deg; --dur:4.9s; --open-dur:2.55s; --delay:-1.4s"></i>
+          <i style="--sx:69%; --sy:21%; --size:clamp(4px,.54vw,7px); --rot:-6deg; --dur:5.6s; --open-dur:3.25s; --delay:-3.2s"></i>
+          <i style="--sx:47%; --sy:65%; --size:clamp(5px,.76vw,10px); --rot:8deg; --dur:4.3s; --open-dur:2.8s; --delay:-2.15s"></i>
+          <i style="--sx:82%; --sy:72%; --size:clamp(4px,.5vw,7px); --rot:-10deg; --dur:6s; --open-dur:3.5s; --delay:-4.6s"></i>
+        </span>
+      </button>
+
+      <!-- 第三份：右前粉色礼盒。 -->
+      <button class="gift" type="button" data-gift="gift-3" aria-label="打开第三份礼物" aria-haspopup="dialog" aria-controls="cardModal" style="--x:63.71%; --y:87.71%; --w:5.08%; --h:4.96%; --delay:-.55s; --cycle:4.35s; --open-cycle:2.95s; --sweep:5.9s">
+        <span class="gift__glow" aria-hidden="true"></span>
+        <span class="gift__glints" aria-hidden="true">
+          <i style="--sx:17%; --sy:28%; --size:clamp(4px,.58vw,8px); --rot:10deg; --dur:4.5s; --open-dur:2.5s; --delay:-.9s"></i>
+          <i style="--sx:69%; --sy:22%; --size:clamp(5px,.68vw,9px); --rot:-7deg; --dur:5.1s; --open-dur:2.95s; --delay:-2.8s"></i>
+          <i style="--sx:48%; --sy:61%; --size:clamp(5px,.76vw,10px); --rot:13deg; --dur:4s; --open-dur:2.7s; --delay:-1.7s"></i>
+          <i style="--sx:83%; --sy:75%; --size:clamp(4px,.5vw,7px); --rot:-11deg; --dur:5.8s; --open-dur:3.3s; --delay:-4.1s"></i>
+          <i style="--sx:27%; --sy:80%; --size:clamp(4px,.48vw,7px); --rot:4deg; --dur:5.4s; --open-dur:3.15s; --delay:-3.5s"></i>
+        </span>
+      </button>
+    </section>
+  </main>
+
+  <div class="modal" id="cardModal" aria-hidden="true">
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__scroll">
+      <article class="card" id="card" role="dialog" aria-modal="true" aria-labelledby="cardLabel" aria-describedby="cardText" tabindex="-1">
+        <button class="card__close" type="button" data-close aria-label="合上这份礼物">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+
+        <div class="card__content">
+          <div class="card__seal" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.9l2.62 6.55 7.03.43-5.43 4.49 1.78 6.83L12 16.68 6 20.2l1.78-6.83L2.35 8.88l7.03-.43L12 1.9z"/></svg>
+          </div>
+          <p class="card__label" id="cardLabel">第一份礼物</p>
+          <div class="card__rule" aria-hidden="true"><span></span></div>
+          <p class="card__text" id="cardText"></p>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <script src="content.js"></script>
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "christmas-tree-2026-opened-v1";
+      const cards = new Map(
+        (Array.isArray(window.CHRISTMAS_CARDS) ? window.CHRISTMAS_CARDS : [])
+          .filter((item) => item && typeof item.id === "string")
+          .map((item) => [item.id, item])
+      );
+
+      const gifts = Array.from(document.querySelectorAll(".gift[data-gift]"));
+      const stage = document.getElementById("stage");
+      const modal = document.getElementById("cardModal");
+      const cardLabel = document.getElementById("cardLabel");
+      const cardText = document.getElementById("cardText");
+      const closeButton = modal.querySelector(".card__close");
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+      const opened = new Set(loadOpened());
+      let activeGift = null;
+      let closeTimer = 0;
+
+      function loadOpened() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          const validIds = new Set(gifts.map((gift) => gift.dataset.gift));
+          return Array.isArray(parsed) ? parsed.filter((id) => validIds.has(id)) : [];
+        } catch (error) {
+          return [];
+        }
+      }
+
+      function saveOpened() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(opened)));
+        } catch (error) {
+          // Private browsing may disable storage; the room still works for this visit.
+        }
+      }
+
+      function paintGift(gift) {
+        const isOpened = opened.has(gift.dataset.gift);
+        gift.classList.toggle("is-opened", isOpened);
+        const label = cards.get(gift.dataset.gift)?.label || "礼物";
+        gift.setAttribute("aria-label", isOpened ? `${label}，已拆开，再次查看` : `打开${label}`);
+      }
+
+      function paintRoom() {
+        const allOpened = gifts.length > 0 && gifts.every((gift) => opened.has(gift.dataset.gift));
+        stage.classList.toggle("is-all-opened", allOpened);
+      }
+
+      function spawnSparkles(gift) {
+        if (reducedMotion.matches) return;
+        const stageRect = stage.getBoundingClientRect();
+        const giftRect = gift.getBoundingClientRect();
+        const centerX = giftRect.left + giftRect.width / 2 - stageRect.left;
+        const centerY = giftRect.top + giftRect.height / 2 - stageRect.top;
+        const colors = ["#fff1c5", "#ffd67d", "#fff9df", "#f7bd62"];
+        const allOpened = gifts.every((item) => opened.has(item.dataset.gift));
+        const amount = allOpened ? 22 : 14;
+
+        for (let i = 0; i < amount; i += 1) {
+          const spark = document.createElement("i");
+          const angle = (Math.PI * 2 * i) / amount + (Math.random() - 0.5) * 0.42;
+          const distance = 32 + Math.random() * (allOpened ? 76 : 60);
+          spark.className = "spark-dot";
+          spark.style.setProperty("--sx", `${centerX + (Math.random() - 0.5) * giftRect.width * 0.58}px`);
+          spark.style.setProperty("--sy", `${centerY + (Math.random() - 0.5) * giftRect.height * 0.48}px`);
+          spark.style.setProperty("--dx", `${Math.cos(angle) * distance}px`);
+          spark.style.setProperty("--dy", `${Math.sin(angle) * distance - 16}px`);
+          spark.style.setProperty("--size", `${2.2 + Math.random() * 4.2}px`);
+          spark.style.setProperty("--spin", `${(Math.random() - 0.5) * 170}deg`);
+          spark.style.setProperty("--spark-duration", `${660 + Math.random() * 520}ms`);
+          spark.style.setProperty("--spark-delay", `${Math.random() * 85}ms`);
+          spark.style.setProperty("--spark-color", colors[i % colors.length]);
+          spark.addEventListener("animationend", () => spark.remove(), { once: true });
+          stage.appendChild(spark);
+        }
+      }
+
+      function openCard(gift) {
+        const data = cards.get(gift.dataset.gift);
+        if (!data) return;
+        window.clearTimeout(closeTimer);
+        activeGift = gift;
+
+        cardLabel.textContent = data.label || "礼物";
+        cardText.textContent = data.text || "";
+
+        const rect = gift.getBoundingClientRect();
+        modal.style.setProperty("--glow-x", `${rect.left + rect.width / 2}px`);
+        modal.style.setProperty("--glow-y", `${rect.top + rect.height / 2}px`);
+        modal.classList.add("is-open");
+        modal.setAttribute("aria-hidden", "false");
+        document.documentElement.classList.add("is-modal-open");
+
+        const firstOpening = !opened.has(gift.dataset.gift);
+        if (firstOpening) {
+          opened.add(gift.dataset.gift);
+          saveOpened();
+          paintGift(gift);
+          paintRoom();
+        }
+
+        spawnSparkles(gift);
+        window.setTimeout(() => closeButton.focus({ preventScroll: true }), 40);
+      }
+
+      function closeCard() {
+        if (!modal.classList.contains("is-open")) return;
+        modal.classList.remove("is-open");
+        modal.setAttribute("aria-hidden", "true");
+        document.documentElement.classList.remove("is-modal-open");
+
+        const returnTarget = activeGift;
+        activeGift = null;
+        closeTimer = window.setTimeout(() => {
+          if (returnTarget && document.contains(returnTarget)) {
+            returnTarget.focus({ preventScroll: true });
+          }
+        }, reducedMotion.matches ? 0 : 330);
+      }
+
+      gifts.forEach((gift) => {
+        paintGift(gift);
+        gift.addEventListener("click", () => openCard(gift));
+      });
+      paintRoom();
+
+      modal.addEventListener("click", (event) => {
+        if (event.target.closest("[data-close]")) closeCard();
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (!modal.classList.contains("is-open")) return;
+        if (event.key === "Escape") {
+          event.preventDefault();
+          closeCard();
+          return;
+        }
+        if (event.key === "Tab") {
+          event.preventDefault();
+          closeButton.focus({ preventScroll: true });
+        }
+      });
+
+      window.addEventListener("pageshow", () => {
+        if (!modal.classList.contains("is-open")) {
+          document.documentElement.classList.remove("is-modal-open");
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
